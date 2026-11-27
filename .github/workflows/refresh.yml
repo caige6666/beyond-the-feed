@@ -1,0 +1,45 @@
+name: refresh-feed
+
+on:
+  schedule:
+    # UTC 23:30 = 北京时间 07:30，每天一轮
+    - cron: '30 23 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-feed
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install fetch dependencies
+        working-directory: tools
+        run: npm install --no-audit --no-fund
+
+      - name: Fetch feeds into data/live.json
+        run: node tools/refresh.mjs
+
+      - name: Commit snapshot
+        run: |
+          git config user.name "beyond-the-feed-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/live.json
+          if git diff --cached --quiet; then
+            echo "没有新内容，跳过提交"
+          else
+            git commit -m "chore(feed): refresh $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi

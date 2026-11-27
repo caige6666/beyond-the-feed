@@ -1,0 +1,9 @@
+{
+  "name": "beyond-the-feed-tools",
+  "private": true,
+  "type": "module",
+  "description": "GitHub Actions 每日抓取：把 RSS 结果写成站点可直接读取的 data/live.json",
+  "dependencies": {
+    "rss-parser": "^3.13.0"
+  }
+}
